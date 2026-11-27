@@ -5,7 +5,7 @@ void MoveLeg2ToSupportPosition(float Angles[4][3]) {
   LegMove(Angles, 2);
   delay(500);
   
-  Angles[2][0] =  100.0;
+  Angles[2][0] =  80.0;
   LegMove(Angles, 2);
   delay(500);
 
