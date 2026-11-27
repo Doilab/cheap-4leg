@@ -36,6 +36,7 @@ WebServer server(80);
 //間歇クロール歩容
 #include "movement/intermittent_crawl_gait.h"
 #include "IK/SidewayMovement.h"
+#include "IK/KickMovement.h"
 
 RobotState robotState; // ロボットの状態を保持する構造体
 String str_robot_name; // ロボット名を保持する変数
@@ -109,6 +110,10 @@ void InitStatus(RobotState *state)
 //----------------------------------------------
 #include "fight_cmd/kick_front_right.h"
 //---------------------------------------------
+//---------------------------------------------
+#include "fight_cmd/new_kick_front_left.h"
+//---------------------------------------------
+
 
 
 //Include server files.
@@ -253,6 +258,11 @@ void loop() {
     } else if (str1 == "l") {
       Serial.println("Kick");
       cmd = {cmd_Kick_Right_Left};
+      xQueueSend(cmdQueue, &cmd, 0);
+      cmd = {cmd_BackWalkIC, 0};
+    } else if (str1 == "u") {
+      Serial.println("Kick");
+      cmd = {cmd_NEW_Kick_Front_Left};
       xQueueSend(cmdQueue, &cmd, 0);
       cmd = {cmd_BackWalkIC, 0};
     } else if (str1 == "t") {
