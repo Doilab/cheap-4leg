@@ -33,19 +33,17 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
   //float f_height = 25;
   float x = 0, y = 0, z = 0;
 
-  bool flagFrontLeg = (Leg == 1) || (Leg == 0);
-  bool flagLeft = (Leg == 1) || (Leg == 2);
 
   // x
-  if (flagLeft) { 
+  if ((Leg == 0) || (Leg == 1)) { 
     x = -20; 
   }
   else { 
-    x = 30; // Front Side needs the Legs further out.
+    x = 0;
   }
 
   if (Leg == 3) {
-    x = 30 + 20 * Transition(phase, 0, 1);
+    x = 0 + 30 * Transition(phase, 0, 1);
   }
   if (Leg == 1) {
     x = -20 + 30 * Transition(phase, 0, 1);
@@ -53,11 +51,10 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
 
 
   // y 
-  y = -0.5*stride;
-  
+  y = 0;
 
-  if (Leg == 3) {
-    y = 0.5 * stride * (1 - Transition(phase, 0, 1)) + 50 * Transition(phase, 0, 1);
+  if (Leg == 3 || Leg == 1) {
+    y = 25 * Transition(phase, 0, 1);
   }
   
 
