@@ -44,71 +44,26 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
     x = 30; // Front Side needs the Legs further out.
   }
 
+  if (Leg == 3) {
+    x = 30 + 20 * Transition(phase, 0, 1);
+  }
+  if (Leg == 1) {
+    x = -20 + 30 * Transition(phase, 0, 1);
+  }
+
 
   // y 
-  if((phase<=0)||(phase>=1.0))
-  {
-      y = -0.5*stride;
-  }
-  else if((0<phase)&&(phase<=0.40))
-  {
-    float y_phase = phase;
-    if(flagFrontLeg) { y_phase = phase - 0.2; }
+  y = -0.5*stride;
+  
 
-    if(y_phase<=0.05)//[0, 0.05][-0.2, 0.05]
-    {
-      y = -0.5*stride;
-    }
-    else if(y_phase<=0.15)//[0.05, 0.15]
-    {
-      y = stride * (Transition(y_phase, 0.05, 0.10) -0.5);
-    }
-    else if(y_phase<=0.20)//[0.15, 0.4][0.15, 0.2]
-    {
-      y = 0.5*stride;
-    }
+  if (Leg == 3) {
+    y = 0.5 * stride * (1 - Transition(phase, 0, 1)) + 50 * Transition(phase, 0, 1);
   }
-  else if((0.40<phase)&&(phase<0.5))//胴体推進1（足後ろに）
-  {
-      y = 0.5*stride * (1 - Transition(phase, 0.4, 0.10));
-  }
-  else if(phase<=0.9)//半周期後の姿勢で待機
-  {
-      y = 0;
-  }
-  else if(phase<=1.0)//胴体推進2（足後ろに）
-  {
-      y = -0.5*stride * Transition(phase, 0.9, 0.10);
-  }
+  
 
 
   // z
-  if((phase<=0)||(0.40<phase))// On Ground
-  {
-    z = 0;
-  }
-  else //if((0<phase)&&(phase<=0.40))
-  {
-    float z_phase = phase;
-    if(flagFrontLeg) { z_phase = phase - 0.2; }
-    
-    if ((z_phase < 0)||(0.2 < z_phase))
-    { 
-      z = 0;
-    }
-    else if(z_phase<=0.05)//[0, 0.05]
-    {
-      z = f_height * Transition(z_phase, 0, 0.05);
-    }
-    else if(z_phase<=0.15)//[0.05, 0.15]
-    {
-      z=f_height;
-    }      
-    else if(z_phase<=0.20)//[0.15, 0.20]
-    {
-      z = f_height * (1 - Transition(z_phase, 0.15, 0.05));
-    }
-  }
+  z = 0; 
 
   glm::vec3 pos_out(x, y, z);
 
@@ -152,18 +107,15 @@ void KickGait::Update(float phase, RobotState *state_out)
   {
     float leg_phase = 0;
     // 左右半身で各脚の位相をずらす．
-    if(leg == 1) leg_phase = fmod(phase + 0.00, 1.0);//左半身 
-    if(leg == 0) leg_phase = fmod(phase + 0.50, 1.0);//左半身
-    if(leg == 2) leg_phase = fmod(phase + 0.00, 1.0);//右半身
-    if(leg == 3) leg_phase = fmod(phase + 0.50, 1.0);//右半身
+    if(leg == 1) leg_phase = constrain(phase, 0.0f, 1.0f);//左半身 
+    if(leg == 0) leg_phase = constrain(phase, 0.0f, 1.0f);//左半身
+    if(leg == 2) leg_phase = constrain(phase, 0.0f, 1.0f);//右半身
+    if(leg == 3) leg_phase = constrain(phase, 0.0f, 1.0f);//右半身
 
     FPos = ICRectangleFootMotion(leg_phase, leg);
 
     glm::vec3 FPos2;
     FPos2 = FB_vec[leg] + FPos;//歩容軌道の中心点からの相対位置を足す．
-//    Pos2.x = FB[leg][0]+FPos.x;
-//    Pos2.y = FB[leg][1]+FPos.y;
-//    Pos2.z = FB[leg][2]+FPos.z;
 
     SetFootPosIKBodyCoordinateToRobotState(leg, FPos2, state_out);
 
@@ -174,8 +126,7 @@ void KickGait::Update(float phase, RobotState *state_out)
 //---------------------------------------------
 //後退歩行のモーション生成
 void KickGait::Update_Back(float phase, RobotState *state_out)
- {
-  float r_phase = fmod(1-phase,1.0);//ICrawlのモードを逆順にする
-  Update(r_phase, state_out);
+{
+  Update(1.0f - phase, state_out);
 } 
 #endif

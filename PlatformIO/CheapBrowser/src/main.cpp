@@ -263,8 +263,6 @@ void loop() {
     } else if (str1 == "u") {
       Serial.println("Kick");
       cmd = {cmd_NEW_Kick_Front_Left};
-      xQueueSend(cmdQueue, &cmd, 0);
-      cmd = {cmd_BackWalkIC, 0};
     } else if (str1 == "t") {
       Serial.println("Trot");
       cmd = {cmd_WalkTrot, 1, 1}; // 1回繰り返し、RotateMode=1（左回り）
