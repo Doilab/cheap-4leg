@@ -99,25 +99,6 @@ void InitStatus(RobotState *state)
 //----------------------------------------------
 
 
-//---------------------------------------------
-// Importing Fight Commands
-//---------------------------------------------
-#include "fight_cmd/kick_left_right.h"
-//---------------------------------------------
-#include "fight_cmd/kick_right_left.h"
-//---------------------------------------------
-#include "fight_cmd/kick_front_left.h"
-//----------------------------------------------
-#include "fight_cmd/kick_front_right.h"
-//---------------------------------------------
-//---------------------------------------------
-#include "fight_cmd/new_kick_front_left.h"
-//---------------------------------------------
-#include "fight_cmd/new_kick_left_right.h"
-//---------------------------------------------
-
-
-
 //Include server files.
 #include "server/server.h"
 //---------------------------------------------
