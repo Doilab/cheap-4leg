@@ -26,9 +26,7 @@ void setupWiFi() {
   // Fight Commands
   server.on("/klr",    []() 
     {  
-      MotionCmd cmd = {cmd_Kick_Left_Right};
-      xQueueSend(cmdQueue, &cmd, 0);
-      cmd = {cmd_BackWalkIC, 0};
+      MotionCmd cmd = {cmd_NEW_Kick_Left_Right};
       xQueueSend(cmdQueue, &cmd, 0);
       server.send(200, "text/plain", "OK"); 
     }
@@ -36,9 +34,7 @@ void setupWiFi() {
   
   server.on("/kfl",    []() 
     {  
-      MotionCmd cmd = {cmd_Kick_Front_Left};
-      xQueueSend(cmdQueue, &cmd, 0);
-      cmd = {cmd_BackWalkIC, 0};
+      MotionCmd cmd = {cmd_NEW_Kick_Front_Left};
       xQueueSend(cmdQueue, &cmd, 0);
       server.send(200, "text/plain", "OK"); 
     }
@@ -46,9 +42,7 @@ void setupWiFi() {
 
   server.on("/krl",    []() 
     {  
-      MotionCmd cmd = {cmd_Kick_Right_Left};
-      xQueueSend(cmdQueue, &cmd, 0);
-      cmd = {cmd_BackWalkIC, 0};
+      MotionCmd cmd = {cmd_NEW_Kick_Right_Left};
       xQueueSend(cmdQueue, &cmd, 0);
       server.send(200, "text/plain", "OK"); 
     }
@@ -56,9 +50,7 @@ void setupWiFi() {
   
   server.on("/kfr",    []() 
     {  
-      MotionCmd cmd = {cmd_Kick_Front_Right};
-      xQueueSend(cmdQueue, &cmd, 0);
-      cmd = {cmd_BackWalkIC, 0};
+      MotionCmd cmd = {cmd_NEW_Kick_Front_Right};
       xQueueSend(cmdQueue, &cmd, 0);
       server.send(200, "text/plain", "OK"); 
     }
