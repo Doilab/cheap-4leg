@@ -23,7 +23,8 @@ class KickGait {
 //---------------------------------------------
 float KickGait::Transition(float phase, float start, float length) 
 {
-  return (phase - start) / length;
+  float p = constrain(phase, start, length);
+  return (p - start) / length;
 }
 
 //---------------------------------------------
@@ -43,27 +44,27 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
   }
 
   if (Leg == 3) {
-    x = 0 + 40 * Transition(phase, 0, 1);
+    x = 0 + 40 * Transition(phase, 0, 0.8);
   }
   if (Leg == 1) {
-    x = -20 + 45 * Transition(phase, 0, 1);
+    x = -20 + 45 * Transition(phase, 0, 0.8);
   }
 
 
   // y 
-  y = 0;
-
   if (Leg == 3) {
-    y = 25 * Transition(phase, 0, 1);
+    y = 25 * Transition(phase, 0, 0.8);
   }
   if ( Leg == 1){
-    y = 20 * Transition(phase, 0, 1);
+    y = 20 * Transition(phase, 0, 0.8);
   }
   
 
 
   // z
-  z = 0; 
+  if (Leg == 0) { 
+    z = 50 * Transition(phase, 0.8, 1); 
+  }
 
   glm::vec3 pos_out(x, y, z);
 
