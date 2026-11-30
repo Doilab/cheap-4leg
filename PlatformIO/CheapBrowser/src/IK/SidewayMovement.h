@@ -63,7 +63,7 @@ glm::vec3 SidewayGait::ICRectangleFootMotion(float phase, int Leg )
     {
       y = stride * (Transition(y_phase, 0.05, 0.10) -0.5);
     }
-    else if(y_phase<=0.20)//[0.15, 0.4][0.15, 0.2]
+    else //[0.15, 0.4][0.15, 0.2]
     {
       y = 0.5*stride;
     }
