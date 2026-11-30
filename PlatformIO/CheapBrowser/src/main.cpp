@@ -36,7 +36,6 @@ WebServer server(80);
 //間歇クロール歩容
 #include "movement/intermittent_crawl_gait.h"
 #include "IK/SidewayMovement.h"
-#include "IK/KickMovement.h"
 
 RobotState robotState; // ロボットの状態を保持する構造体
 String str_robot_name; // ロボット名を保持する変数

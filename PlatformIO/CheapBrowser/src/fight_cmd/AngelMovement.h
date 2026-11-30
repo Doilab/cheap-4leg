@@ -24,7 +24,12 @@ void LegMove(float Angles[4][3], int leg) {
 #include "Old_Kicks/SupportLeftLeg.h"
 #include "Old_Kicks/SupportRightLeg.h"
 
+
+#include "IK/KickMovement.h"
+#include "IK/Kick2Movement.h"
+
 #include "New_Kicks/NEW_Support_Leg0.h"
+#include "New_Kicks/NEW_Support_Leg3.h"
 
 //---------------------------------------------
 // Importing Fight Commands
@@ -39,6 +44,10 @@ void LegMove(float Angles[4][3], int leg) {
 //---------------------------------------------
 //---------------------------------------------
 #include "New_Kicks/new_kick_front_left.h"
+//---------------------------------------------
+#include "New_Kicks/new_kick_front_right.h"
+//---------------------------------------------
+#include "New_Kicks/new_kick_right_left.h"
 //---------------------------------------------
 #include "New_Kicks/new_kick_left_right.h"
 //---------------------------------------------
