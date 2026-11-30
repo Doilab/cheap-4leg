@@ -21,10 +21,10 @@ class KickGait {
     void Update_Back(float phase, RobotState *state_out);
 };
 //---------------------------------------------
-float KickGait::Transition(float phase, float start, float length) 
+float KickGait::Transition(float phase, float start, float end) 
 {
-  float p = constrain(phase, start, length);
-  return (p - start) / length;
+  float p = constrain(phase, start, end);
+  return (p - start) / (end - start);
 }
 
 //---------------------------------------------
@@ -63,7 +63,7 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
 
   // z
   if (Leg == 0) { 
-    z = 75 * Transition(phase, 0.8, 1); 
+    z = 25 * Transition(phase, 0.8, 1); 
   }
 
   glm::vec3 pos_out(x, y, z);
