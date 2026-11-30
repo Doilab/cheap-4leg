@@ -248,6 +248,12 @@ void loop() {
     } else if (str1 == "u") {
       Serial.println("Kick");
       cmd = {cmd_NEW_Kick_Front_Left};
+    } else if (str1 == "i") {
+      Serial.println("Kick");
+      cmd = {cmd_NEW_Kick_Front_Right};
+    } else if (str1 == "o") {
+      Serial.println("Kick");
+      cmd = {cmd_NEW_Kick_Right_Left};
     } else if (str1 == "t") {
       Serial.println("Trot");
       cmd = {cmd_WalkTrot, 1, 1}; // 1回繰り返し、RotateMode=1（左回り）
