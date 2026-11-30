@@ -46,15 +46,18 @@ glm::vec3 KickGait::ICRectangleFootMotion(float phase, int Leg )
     x = 0 + 40 * Transition(phase, 0, 1);
   }
   if (Leg == 1) {
-    x = -20 + 40 * Transition(phase, 0, 1);
+    x = -20 + 45 * Transition(phase, 0, 1);
   }
 
 
   // y 
   y = 0;
 
-  if (Leg == 3 || Leg == 1) {
+  if (Leg == 3) {
     y = 25 * Transition(phase, 0, 1);
+  }
+  if ( Leg == 1){
+    y = 20 * Transition(phase, 0, 1);
   }
   
 

@@ -113,6 +113,8 @@ void InitStatus(RobotState *state)
 //---------------------------------------------
 #include "fight_cmd/new_kick_front_left.h"
 //---------------------------------------------
+#include "fight_cmd/new_kick_left_right.h"
+//---------------------------------------------
 
 
 
@@ -260,6 +262,9 @@ void loop() {
       cmd = {cmd_Kick_Right_Left};
       xQueueSend(cmdQueue, &cmd, 0);
       cmd = {cmd_BackWalkIC, 0};
+    } else if (str1 == "z") {
+      Serial.println("Kick");
+      cmd = {cmd_NEW_Kick_Left_Right};
     } else if (str1 == "u") {
       Serial.println("Kick");
       cmd = {cmd_NEW_Kick_Front_Left};

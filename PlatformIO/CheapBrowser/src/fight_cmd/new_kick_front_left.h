@@ -71,6 +71,8 @@ void NEW_Kick_Front_Left(RobotState *state) {
   // End Attack Move 
   // Return to Normal
   logPrintln("Kick Start");
+  ICrawl.Update(1.0, &robotState);
+  SetAnglesFromState(robotState);
 
   for (int t = 0; t < 25; t++) {
       float phase = (float)t / 25.0; // 0から1までの値を計算
