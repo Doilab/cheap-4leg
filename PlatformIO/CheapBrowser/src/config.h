@@ -22,6 +22,9 @@
 #elif ROBOT_NO == 5
   #define ROBOT_NAME "Robot_No.5"
   #define AP_SSID "C4LRobot_No5"
+#elif ROBOT_NO == 6
+  #define ROBOT_NAME "Robot_No.6"
+  #define AP_SSID "C4LRobot_No6"
 #else
   #define ROBOT_NAME "Robot_test"
   #define AP_SSID "Robot_test"
@@ -79,6 +82,14 @@ float OffsetAngles[4][3] = {
   {0.0, 10.0, -15.0}, // LEG2
   {0.0, 20.0, -5.0}, // LEG3
   {0.0, -5.0, 0.0}  // LEG4
+};
+#elif ROBOT_NO == 6
+//黒５号
+float OffsetAngles[4][3] = {
+  {0.0,   0.0,    0.0}, // LEG1
+  {0.0, -10.0,  -10.0}, // LEG2
+  {0.0,  10.0,   10.0}, // LEG3
+  {0.0,   0.0,   -5.0}  // LEG4
 };
 #else
 //デフォルト
