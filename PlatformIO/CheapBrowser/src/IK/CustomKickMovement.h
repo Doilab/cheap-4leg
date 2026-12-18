@@ -26,7 +26,8 @@
 #include <cstddef>
 
 // ---- limits (also enforced on the server side) -----------------------------
-const float CK_XY_LIMIT    = 60.0f;    // x, y in [-60, +60] mm
+const float CK_XY_MIN      = -60;      // x, y in [-60, +155] mm
+const float CK_XY_MAX      = 155.0f;
 const float CK_Z_MIN       = 0.0f;     // z = 0 is the floor
 const float CK_Z_MAX       = 120.0f;   // z = 120 mm above the floor
 const float CK_SERVO_LIMIT = 110.0f;   // same limit as constrain() in moveServo()
@@ -96,17 +97,17 @@ inline void CustomKick::SetDefault(void)
   // z stays <= 60: above that the leg runs into the servo limit for most x
   // (Validate() tells you which phase is the problem).
   //                         0%   10%   20%   30%   40%   50%   60%   70%   80%   90%  100%
-  const float dx[POINTS] = {-20, -35, -45, -30,  10,  45,  60,  50,  25,   0,  -20};
-  const float dy[POINTS] = {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,    0};
-  const float dz[POINTS] = { 25,  45,  58,  60,  55,  45,  35,  30,  27,  25,   25};
+  const float dx[POINTS] = {-20,  -35,  -45,    0,   50,  125,  155,  125,   75,   30,  -20};
+  const float dy[POINTS] = {  0,    0,    0,    0,  -25,  -30,  -35,  -35,  -20,    0,    0};
+  const float dz[POINTS] = { 25,   45,   60,   60,   80,   80,   80,   80,   80,   80,   60};
   for (int i = 0; i < POINTS; i++) { x[i] = dx[i]; y[i] = dy[i]; z[i] = dz[i]; }
 }
 
 inline void CustomKick::Sanitize(void)
 {
   for (int i = 0; i < POINTS; i++) {
-    x[i] = ckFinite(x[i]) ? ckClamp(x[i], -CK_XY_LIMIT, CK_XY_LIMIT) : 0.0f;
-    y[i] = ckFinite(y[i]) ? ckClamp(y[i], -CK_XY_LIMIT, CK_XY_LIMIT) : 0.0f;
+    x[i] = ckFinite(x[i]) ? ckClamp(x[i], CK_XY_MIN, CK_XY_MAX) : 0.0f;
+    y[i] = ckFinite(y[i]) ? ckClamp(y[i], CK_XY_MIN, CK_XY_MAX) : 0.0f;
     z[i] = ckFinite(z[i]) ? ckClamp(z[i], CK_Z_MIN, CK_Z_MAX)        : CK_Z_MIN;
   }
   if (durationMs < CK_DUR_MIN_MS) durationMs = CK_DUR_MIN_MS;

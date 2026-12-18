@@ -79,8 +79,8 @@ button.back{box-shadow:0 0 0 3px #555}
 'use strict';
 var N=11, PAD=11, leg=0;
 var CH=[
- {k:'x',t:'X \u00b7 forward / back',min:-60,max:60,c:'#ff4d4d',zero:true},
- {k:'y',t:'Y \u00b7 outward / inward',min:-60,max:60,c:'#00a8ff',zero:true},
+ {k:'x',t:'X \u00b7 forward / back',min:-60,max:155,c:'#ff4d4d',zero:true},
+ {k:'y',t:'Y \u00b7 outward / inward',min:-60,max:155,c:'#00a8ff',zero:true},
  {k:'z',t:'Z \u00b7 height above floor',min:0,max:120,c:'#2ed573',zero:false}
 ];
 function $(s){return document.querySelector(s);}
