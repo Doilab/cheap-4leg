@@ -99,6 +99,7 @@ void InitStatus(RobotState *state)
 
 
 //Include server files.
+#include "server/html_kick_server.h"
 #include "server/server.h"
 //---------------------------------------------
 // --- Motor Task ---

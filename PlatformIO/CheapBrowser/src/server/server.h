@@ -70,6 +70,9 @@ void setupWiFi() {
     }
   );
 
+  // Custom Kick
+  setupKickRoutes();
+
   server.begin();
   Serial.println("HTTP Server Started");
   Serial.println("--- Wi-Fi Setup Done ---");

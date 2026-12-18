@@ -27,6 +27,7 @@ void LegMove(float Angles[4][3], int leg) {
 
 #include "IK/KickMovement.h"
 #include "IK/Kick2Movement.h"
+#include "IK/CustomKickMovement.h"
 
 #include "New_Kicks/NEW_Support_Leg0.h"
 #include "New_Kicks/NEW_Support_Leg3.h"
@@ -51,3 +52,6 @@ void LegMove(float Angles[4][3], int leg) {
 //---------------------------------------------
 #include "New_Kicks/new_kick_left_right.h"
 //---------------------------------------------
+
+//Custom Kick
+#include "New_Kicks/new_custom_kick.h"
