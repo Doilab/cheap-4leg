@@ -1,0 +1,224 @@
+CustomKick fuzz test  |  robot 0  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):  -10.0    0.0    0.0
+  leg 1       :   -7.0   -5.0   15.0
+  leg 2       :    0.0  -10.0    0.0
+  leg 3 (kick):  -10.0    0.0   -5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256750 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3416  servo-limit=475  unreachable=2401  checksum=354d62c4
+    leg 3: ok=3373  servo-limit=518  unreachable=2401  checksum=586dee82
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              37735578 checks, 0 failures, 2 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000        22     0.1%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        19     0.1%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     16540    82.7%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15560    77.8%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2701    13.5%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.13 deg on joint 2, leg 0, phase 89.1% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=-20,-27.9935,-41.6352,-60,-60,-50.0177,-36.8636,-23.1202,-15.1649,21.1153,38.6552&y=0,7.86151,3.61227,6.17589,2.21936,-0.260241,9.52689,5.31642,-6.81707,-14.9239,-23.2302&z=25,50.4464,58.9606,78.5692,89.1862,84.6889,72.0144,68.2242,62.4409,70.4078,56.9365
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=0 seed=12345 iterations=20000 failures=0 warnings=2 time=21.8s PASS
+
+CustomKick fuzz test  |  robot 1  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   12.0    0.0   15.0
+  leg 1       :   12.0    0.0   -5.0
+  leg 2       :    0.0    5.0    5.0
+  leg 3 (kick):    0.0    8.0    5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256750 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3366  servo-limit=525  unreachable=2401  checksum=1ee29264
+    leg 3: ok=3324  servo-limit=567  unreachable=2401  checksum=469df5a4
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              36645489 checks, 0 failures, 3 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000        18     0.1%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        13     0.1%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     15304    76.5%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15760    78.8%        0     0.00 %       2     0.03 deg
+  C box z<=60 |y|<=30        0     20000      2658    13.3%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.13 deg on joint 2, leg 0, phase 89.1% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=-20,-27.9935,-41.6352,-60,-60,-50.0177,-36.8636,-23.1202,-15.1649,21.1153,38.6552&y=0,7.86151,3.61227,6.17589,2.21936,-0.260241,9.52689,5.31642,-6.81707,-14.9239,-23.2302&z=25,50.4464,58.9606,78.5692,89.1862,84.6889,72.0144,68.2242,62.4409,70.4078,56.9365
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=1 seed=12345 iterations=20000 failures=0 warnings=3 time=22.3s PASS
+
+CustomKick fuzz test  |  robot 2  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   20.0    0.0    0.0
+  leg 1       :   12.0    5.0    0.0
+  leg 2       :  -10.0    0.0    0.0
+  leg 3 (kick):  -10.0    0.0    5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256750 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3358  servo-limit=533  unreachable=2401  checksum=5193cac4
+    leg 3: ok=3373  servo-limit=518  unreachable=2401  checksum=586dee82
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              34591437 checks, 0 failures, 2 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000        16     0.1%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        19     0.1%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     13717    68.6%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15560    77.8%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000      2424    12.1%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2701    13.5%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.13 deg on joint 2, leg 0, phase 89.1% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=-20,-27.9935,-41.6352,-60,-60,-50.0177,-36.8636,-23.1202,-15.1649,21.1153,38.6552&y=0,7.86151,3.61227,6.17589,2.21936,-0.260241,9.52689,5.31642,-6.81707,-14.9239,-23.2302&z=25,50.4464,58.9606,78.5692,89.1862,84.6889,72.0144,68.2242,62.4409,70.4078,56.9365
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=2 seed=12345 iterations=20000 failures=0 warnings=2 time=22.0s PASS
+
+CustomKick fuzz test  |  robot 3  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):    0.0    0.0   -5.0
+  leg 1       :    0.0    0.0    0.0
+  leg 2       :    0.0    5.0    5.0
+  leg 3 (kick):    0.0  -15.0   -5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256747 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3402  servo-limit=489  unreachable=2401  checksum=78b38424
+    leg 3: ok=3509  servo-limit=382  unreachable=2401  checksum=e0da235e
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              38885727 checks, 0 failures, 2 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000        20     0.1%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        31     0.2%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     16261    81.3%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     16943    84.7%        0     0.00 %       1     1.21 deg
+  C box z<=60 |y|<=30        0     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +1.21 deg on joint 2, leg 3, phase 62.6% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=3&dur=800&x=-20,-33.8418,-42.2082,-30.5419,-18.3922,-16.6476,-1.11671,31.8989,76.3917,59.3738,42.3313&y=0,-6.34223,-4.3992,-9.49798,-11.5473,-18.9049,-23.0553,-12.3424,-11.0175,-5.15721,-10.8316&z=25,25.8606,36.1352,45.4644,55.6124,48.6706,60.4009,78.2983,55.428,47.4092,36.522
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=3 seed=12345 iterations=20000 failures=0 warnings=2 time=23.9s PASS
+
+CustomKick fuzz test  |  robot 4  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   20.0    0.0   -7.5
+  leg 1       :   10.0    5.0  -10.0
+  leg 2       :   15.0   35.0    0.0
+  leg 3 (kick):    0.0    0.0  -12.5
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256750 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3358  servo-limit=533  unreachable=2401  checksum=5193cac4
+    leg 3: ok=3402  servo-limit=489  unreachable=2401  checksum=78b38424
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              35329174 checks, 0 failures, 2 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000        16     0.1%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        20     0.1%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     13717    68.6%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     16261    81.3%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000      2424    12.1%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.13 deg on joint 2, leg 0, phase 89.1% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=-20,-27.9935,-41.6352,-60,-60,-50.0177,-36.8636,-23.1202,-15.1649,21.1153,38.6552&y=0,7.86151,3.61227,6.17589,2.21936,-0.260241,9.52689,5.31642,-6.81707,-14.9239,-23.2302&z=25,50.4464,58.9606,78.5692,89.1862,84.6889,72.0144,68.2242,62.4409,70.4078,56.9365
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=4 seed=12345 iterations=20000 failures=0 warnings=2 time=22.5s PASS
+
+CustomKick fuzz test  |  robot 5  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):    0.0   15.0    0.0
+  leg 1       :    0.0   10.0  -15.0
+  leg 2       :    0.0   20.0   -5.0
+  leg 3 (kick):    0.0   -5.0    0.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    112149 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256750 checks, 0 failures
+  grid 13x13x13 (x,y = -60.000000..155.000000 step 10, z = 0..120 step 10)
+    leg 0: ok=3260  servo-limit=631  unreachable=2401  checksum=8a0d5bec
+    leg 3: ok=3437  servo-limit=454  unreachable=2401  checksum=04bbadf2
+  [PASS] grid                          12584 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+  [PASS] fine sampling              37418261 checks, 0 failures, 2 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000         9     0.0%        0     0.00 %       0     0.00 deg
+  A uniform, full ranges     3     20000        27     0.1%        0     0.00 %       0     0.00 deg
+  B random walk (smooth)     0     20000     15238    76.2%        0     0.00 %       1     0.01 deg
+  B random walk (smooth)     3     20000     16515    82.6%        0     0.00 %       1     0.16 deg
+  C box z<=60 |y|<=30        0     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000      2736    13.7%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.16 deg on joint 2, leg 3, phase 30.5% (generator "B random walk (smooth)")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=3&dur=800&x=-20,-37.7213,-35.2477,-26.3268,-56.5071,-32.7573,-30.0693,-24.2274,-16.0148,-17.4824,-49.3563&y=0,6.9239,-4.1332,-18.64,-16.4979,-29.7708,-27.4081,-26.9993,-47.8153,-38.4461,-36.4159&z=25,38.1598,57.7488,64.9933,73.217,56.5009,59.0868,57.5518,59.9778,60.2231,57.75
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=5 seed=12345 iterations=20000 failures=0 warnings=2 time=23.3s PASS
+
+================ SUMMARY ================
+RESULT robot=0 seed=12345 iterations=20000 failures=0 warnings=2 time=21.8s PASS
+RESULT robot=1 seed=12345 iterations=20000 failures=0 warnings=3 time=22.3s PASS
+RESULT robot=2 seed=12345 iterations=20000 failures=0 warnings=2 time=22.0s PASS
+RESULT robot=3 seed=12345 iterations=20000 failures=0 warnings=2 time=23.9s PASS
+RESULT robot=4 seed=12345 iterations=20000 failures=0 warnings=2 time=22.5s PASS
+RESULT robot=5 seed=12345 iterations=20000 failures=0 warnings=2 time=23.3s PASS
+ALL ROBOTS PASSED

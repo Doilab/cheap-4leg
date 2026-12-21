@@ -116,19 +116,19 @@ static void generate(Gen g, Rng& r, CustomKick& k)
 {
   if (g == GEN_UNIFORM) {
     for (int i = 0; i < CustomKick::POINTS; i++) {
-      k.x[i] = r.uni(-60, 60); k.y[i] = r.uni(-60, 60); k.z[i] = r.uni(0, 120);
+      k.x[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.y[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.z[i] = r.uni(0, 120);
     }
   } else if (g == GEN_WALK) {
     float x = -20, y = 0, z = 25;                       // pose the support move ends in
     for (int i = 0; i < CustomKick::POINTS; i++) {
       k.x[i] = x; k.y[i] = y; k.z[i] = z;
-      x = ckClamp(x + r.gauss(18), -60, 60);
-      y = ckClamp(y + r.gauss(8),  -60, 60);
+      x = ckClamp(x + r.gauss(18), CK_XY_MIN, CK_XY_MAX);
+      y = ckClamp(y + r.gauss(8),  CK_XY_MIN, CK_XY_MAX);
       z = ckClamp(z + r.gauss(14),   0, 120);
     }
   } else {
     for (int i = 0; i < CustomKick::POINTS; i++) {
-      k.x[i] = r.uni(-60, 60); k.y[i] = r.uni(-30, 30); k.z[i] = r.uni(0, 60);
+      k.x[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.y[i] = r.uni(CK_XY_MIN/2, CK_XY_MAX/2); k.z[i] = r.uni(0, 60);
     }
   }
 }
@@ -147,8 +147,8 @@ static float junkValue(Rng& r)
 static void generateJunk(Rng& r, CustomKick& k)
 {
   for (int i = 0; i < CustomKick::POINTS; i++) {
-    k.x[i] = r.chance(0.8f) ? r.uni(-60, 60) : junkValue(r);
-    k.y[i] = r.chance(0.8f) ? r.uni(-60, 60) : junkValue(r);
+    k.x[i] = r.chance(0.8f) ? r.uni(CK_XY_MIN, CK_XY_MAX) : junkValue(r);
+    k.y[i] = r.chance(0.8f) ? r.uni(CK_XY_MIN, CK_XY_MAX) : junkValue(r);
     k.z[i] = r.chance(0.8f) ? r.uni(0, 120)  : junkValue(r);
   }
   static const int durations[] = { INT_MIN, -1, 0, 1, 199, 200, 800, 3000, 3001, INT_MAX };
@@ -345,7 +345,7 @@ static void testMirroring(Rng& rng, const Options& opt)
 
   for (long n = 0; n < opt.iterations; n++) {
     CustomKick k;
-    glm::vec3 v(rng.uni(-60, 60), rng.uni(-60, 60), rng.uni(0, 120));
+    glm::vec3 v(rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(0, 120));
 
     // keyframe coordinates -> body coordinates
     glm::vec3 p0 = k.ToBody(0, v), p3 = k.ToBody(3, v);
@@ -492,14 +492,14 @@ static void testGrid(const Options& opt)
   Section sec("grid");
   beginSection(sec);
 
-  printf("  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)\n");
+  printf("  grid 13x13x13 (x,y = %f..%f step 10, z = 0..120 step 10)\n", CK_XY_MIN, CK_XY_MAX);
   for (int li = 0; li < 2; li++) {
     int leg = KICK_LEGS[li];
     long okCount = 0, unreachable = 0, limited = 0;
     uint32_t hash = 2166136261u;                                      // FNV-1a over the result codes
 
-    for (int xi = -60; xi <= 60; xi += 10) {
-      for (int yi = -60; yi <= 60; yi += 10) {
+    for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) {
+      for (int yi = CK_XY_MIN; yi <= CK_XY_MAX; yi += 10) {
         for (int zi = 0; zi <= 120; zi += 10) {
           CustomKick k;
           for (int i = 0; i < CustomKick::POINTS; i++) { k.x[i] = (float)xi; k.y[i] = (float)yi; k.z[i] = (float)zi; }
@@ -524,11 +524,11 @@ static void testGrid(const Options& opt)
     for (int li = 0; li < 2; li++) {
       int leg = KICK_LEGS[li];
       printf("\n  reachability slice y=0, leg %d   ('#' ok, 'L' servo limit, '.' unreachable)\n       x:", leg);
-      for (int xi = -60; xi <= 60; xi += 10) printf("%4d", xi);
+      for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) printf("%4d", xi);
       printf("\n");
       for (int zi = 120; zi >= 0; zi -= 10) {
         printf("    z=%3d  ", zi);
-        for (int xi = -60; xi <= 60; xi += 10) {
+        for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) {
           CustomKick k;
           glm::vec3 a;
           CustomKick::SolveResult r = k.SolveLeg(leg, k.ToBody(leg, glm::vec3((float)xi, 0.0f, (float)zi)), a);

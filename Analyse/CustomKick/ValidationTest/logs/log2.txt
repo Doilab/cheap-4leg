@@ -1,0 +1,302 @@
+CustomKick fuzz test  |  robot 0  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):  -10.0    0.0    0.0
+  leg 1       :   -7.0   -5.0   15.0
+  leg 2       :    0.0  -10.0    0.0
+  leg 3 (kick):  -10.0    0.0   -5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256618 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1626  servo-limit=466  unreachable=105  checksum=43f3b6f8
+    leg 3: ok=1583  servo-limit=509  unreachable=105  checksum=8a770b86
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+  [FAIL] fine sampling              73035799 checks, 4 failures, 5 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       610     3.0%        2     1.20 %       2     0.21 deg
+  A uniform, full ranges     3     20000       478     2.4%        2     1.20 %       1     0.21 deg
+  B random walk (smooth)     0     20000     16624    83.1%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15644    78.2%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     19487    97.4%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.21 deg on joint 2, leg 0, phase 95.0% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=26.2081,55.262,7.23711,-30.8748,-42.8943,-16.0896,15.9597,-24.2897,44.771,-5.53537,-37.2467&y=50.0781,20.725,13.8399,-12.2128,41.3115,13.9959,59.7363,52.6348,-8.97242,-13.0934,-16.0204&z=71.6817,85.2962,32.9769,52.0267,28.9972,6.19663,52.9432,46.6713,64.6997,64.4006,66.9592
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=0 seed=12345 iterations=20000 failures=4 warnings=5 time=35.9s FAIL
+
+CustomKick fuzz test  |  robot 1  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   12.0    0.0   15.0
+  leg 1       :   12.0    0.0   -5.0
+  leg 2       :    0.0    5.0    5.0
+  leg 3 (kick):    0.0    8.0    5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256660 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1576  servo-limit=516  unreachable=105  checksum=435f578c
+    leg 3: ok=1549  servo-limit=543  unreachable=105  checksum=dbd4e7ca
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+  [FAIL] fine sampling              71146921 checks, 3 failures, 4 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       460     2.3%        2     1.20 %       1     0.21 deg
+  A uniform, full ranges     3     20000       364     1.8%        1     1.20 %       1     0.14 deg
+  B random walk (smooth)     0     20000     15388    76.9%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15836    79.2%        0     0.00 %       1     0.03 deg
+  C box z<=60 |y|<=30        0     20000     18908    94.5%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.21 deg on joint 2, leg 0, phase 95.0% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=26.2081,55.262,7.23711,-30.8748,-42.8943,-16.0896,15.9597,-24.2897,44.771,-5.53537,-37.2467&y=50.0781,20.725,13.8399,-12.2128,41.3115,13.9959,59.7363,52.6348,-8.97242,-13.0934,-16.0204&z=71.6817,85.2962,32.9769,52.0267,28.9972,6.19663,52.9432,46.6713,64.6997,64.4006,66.9592
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=1 seed=12345 iterations=20000 failures=3 warnings=4 time=35.4s FAIL
+
+CustomKick fuzz test  |  robot 2  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   20.0    0.0    0.0
+  leg 1       :   12.0    5.0    0.0
+  leg 2       :  -10.0    0.0    0.0
+  leg 3 (kick):  -10.0    0.0    5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256651 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1568  servo-limit=524  unreachable=105  checksum=5b5316ac
+    leg 3: ok=1583  servo-limit=509  unreachable=105  checksum=8a770b86
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+  [FAIL] fine sampling              64758530 checks, 4 failures, 4 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       402     2.0%        2     1.20 %       1     0.21 deg
+  A uniform, full ranges     3     20000       478     2.4%        2     1.20 %       1     0.21 deg
+  B random walk (smooth)     0     20000     13801    69.0%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     15644    78.2%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000     14762    73.8%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     19487    97.4%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.21 deg on joint 2, leg 0, phase 95.0% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=26.2081,55.262,7.23711,-30.8748,-42.8943,-16.0896,15.9597,-24.2897,44.771,-5.53537,-37.2467&y=50.0781,20.725,13.8399,-12.2128,41.3115,13.9959,59.7363,52.6348,-8.97242,-13.0934,-16.0204&z=71.6817,85.2962,32.9769,52.0267,28.9972,6.19663,52.9432,46.6713,64.6997,64.4006,66.9592
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=2 seed=12345 iterations=20000 failures=4 warnings=4 time=33.5s FAIL
+
+CustomKick fuzz test  |  robot 3  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):    0.0    0.0   -5.0
+  leg 1       :    0.0    0.0    0.0
+  leg 2       :    0.0    5.0    5.0
+  leg 3 (kick):    0.0  -15.0   -5.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256579 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1612  servo-limit=480  unreachable=105  checksum=29bca9a0
+    leg 3: ok=1710  servo-limit=382  unreachable=105  checksum=aa630cac
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 97.3% .. 97.9% (7 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=-16.3323,53.0115,36.0093,19.7375,-57.5101,59.0908,52.2206,2.83432,-52.0252,44.492,-45.4913&y=-3.07549,-55.814,58.0816,53.8289,29.9587,-55.2875,-26.1603,39.7858,-27.9168,46.9287,-41.1877&z=49.9649,43.4349,23.0884,115.105,45.0547,12.7901,38.0649,16.3905,1.31291,96.8665,54.4372
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 22.5% .. 23.4% (10 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=-11.3301,54.8046,-14.4146,4.35323,45.9964,8.5266,52.7073,36.0688,57.3,16.0279,38.2125&y=40.412,-58.0566,-42.8926,36.8433,-27.2542,-10.0494,49.4995,7.66164,-26.8195,8.85018,53.426&z=9.42702,13.9488,48.1872,101.387,80.4323,21.9292,17.6812,45.7349,67.9006,62.4415,18.9285
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 76.2% .. 77.1% (10 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=-58.3233,59.0253,33.1693,26.1101,-38.9955,-24.3978,33.8072,-59.3627,54.1407,18.1998,32.6946&y=43.0013,26.6729,55.9384,22.4646,5.02915,-45.7196,10.4842,28.9423,-56.5074,19.3637,-0.235466&z=0.973689,99.8129,9.17462,2.20391,80.8749,34.52,47.5211,61.1254,65.5368,24.7912,91.5957
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 42.8% .. 43.4% (7 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=56.2064,36.9327,-3.08075,-14.75,12.9311,-24.9967,36.7734,-37.443,-18.0833,-10.0995,49.1112&y=4.66987,49.602,23.0498,15.0836,-56.4101,59.4298,-23.5653,48.5536,40.3794,33.2086,49.6713&z=77.3936,111.189,110.236,32.3947,42.3722,111.427,60.4096,22.759,25.2991,112.411,62.6011
+  [FAIL] fine sampling              75129857 checks, 8 failures, 20 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       550     2.8%        2     1.20 %       2     0.21 deg
+  A uniform, full ranges     3     20000      1001     5.0%        6     1.20 %      16    10.40 deg
+  B random walk (smooth)     0     20000     16344    81.7%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     17040    85.2%        0     0.00 %       1     1.21 deg
+  C box z<=60 |y|<=30        0     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +10.40 deg on joint 2, leg 3, phase 23.5% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=3&dur=800&x=-11.3301,54.8046,-14.4146,4.35323,45.9964,8.5266,52.7073,36.0688,57.3,16.0279,38.2125&y=40.412,-58.0566,-42.8926,36.8433,-27.2542,-10.0494,49.4995,7.66164,-26.8195,8.85018,53.426&z=9.42702,13.9488,48.1872,101.387,80.4323,21.9292,17.6812,45.7349,67.9006,62.4415,18.9285
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=3 seed=12345 iterations=20000 failures=8 warnings=20 time=37.0s FAIL
+
+CustomKick fuzz test  |  robot 4  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):   20.0    0.0   -7.5
+  leg 1       :   10.0    5.0  -10.0
+  leg 2       :   15.0   35.0    0.0
+  leg 3 (kick):    0.0    0.0  -12.5
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256639 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1568  servo-limit=524  unreachable=105  checksum=5b5316ac
+    leg 3: ok=1612  servo-limit=480  unreachable=105  checksum=29bca9a0
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+  [FAIL] fine sampling              66044815 checks, 4 failures, 5 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       402     2.0%        2     1.20 %       1     0.21 deg
+  A uniform, full ranges     3     20000       550     2.8%        2     1.20 %       2     0.21 deg
+  B random walk (smooth)     0     20000     13801    69.0%        0     0.00 %       1     0.13 deg
+  B random walk (smooth)     3     20000     16344    81.7%        0     0.00 %       1     0.13 deg
+  C box z<=60 |y|<=30        0     20000     14762    73.8%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +0.21 deg on joint 2, leg 0, phase 95.0% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=26.2081,55.262,7.23711,-30.8748,-42.8943,-16.0896,15.9597,-24.2897,44.771,-5.53537,-37.2467&y=50.0781,20.725,13.8399,-12.2128,41.3115,13.9959,59.7363,52.6348,-8.97242,-13.0934,-16.0204&z=71.6817,85.2962,32.9769,52.0267,28.9972,6.19663,52.9432,46.6713,64.6997,64.4006,66.9592
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=4 seed=12345 iterations=20000 failures=4 warnings=5 time=33.6s FAIL
+
+CustomKick fuzz test  |  robot 5  |  seed 12345  |  20000 curves per generator
+OffsetAngles (servo offsets in degrees):
+  leg 0 (kick):    0.0   15.0    0.0
+  leg 1       :    0.0   10.0  -15.0
+  leg 2       :    0.0   20.0   -5.0
+  leg 3 (kick):    0.0   -5.0    0.0
+
+  [PASS] interpolation                300000 checks, 0 failures
+  [PASS] mirroring                    118662 checks, 0 failures
+  [PASS] sanitize                      80000 checks, 0 failures
+  [PASS] validate vs junk             256660 checks, 0 failures
+  grid 13x13x13 (x,y = -60..60 step 10, z = 0..120 step 10)
+    leg 0: ok=1499  servo-limit=593  unreachable=105  checksum=39481f16
+    leg 3: ok=1643  servo-limit=449  unreachable=105  checksum=96bf1b8e
+  [PASS] grid                           4394 checks, 0 failures
+  [PASS] store                             3 checks, 0 failures
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 31.1% .. 31.9% (9 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=35.5338,22.2896,49.5157,-11.6047,-0.24749,-21.1073,17.2714,-44.2501,-19.954,-0.463261,45.034&y=16.4028,57.244,-54.1942,-50.7241,48.5643,2.31327,26.7832,41.1803,27.7291,3.03719,30.3769&z=8.59311,75.6515,25.1944,65.8499,36.6008,74.4321,36.9598,23.6333,78.4314,39.6377,89.9237
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=0
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+    FAIL [fine sampling] accepted curve is not reachable between validator samples: non-finite angle in phase 24.2% .. 25.4% (13 of 1001 fine samples)
+      seed=12345 generator="A uniform, full ranges" leg=3
+      replay: /kick/set?leg=3&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+  [FAIL] fine sampling              73016789 checks, 3 failures, 13 warnings
+
+  fine sampling of accepted curves: 1000 samples per curve (validator: 50)
+  generator                leg    curves  accepted  accept%      NaN  NaN width    warn  worst over
+  A uniform, full ranges     0     20000       223     1.1%        1     1.20 %       4     6.56 deg
+  A uniform, full ranges     3     20000       710     3.5%        2     1.20 %       7     1.20 deg
+  B random walk (smooth)     0     20000     15294    76.5%        0     0.00 %       1     0.01 deg
+  B random walk (smooth)     3     20000     16597    83.0%        0     0.00 %       1     0.16 deg
+  C box z<=60 |y|<=30        0     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+  C box z<=60 |y|<=30        3     20000     20000   100.0%        0     0.00 %       0     0.00 deg
+
+  WARNING: some accepted curves exceed the 110 deg servo limit between validator samples.
+           worst: +6.56 deg on joint 2, leg 0, phase 25.5% (generator "A uniform, full ranges")
+           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.
+      replay: /kick/set?leg=0&dur=800&x=8.17894,-56.8546,9.04696,-54.9606,35.8478,44.9869,9.7162,-3.99794,-53.3233,17.8248,46.4512&y=29.3944,4.66817,-56.5169,-3.64476,-56.6931,6.26067,-19.5095,9.0054,55.6103,26.4651,-9.29829&z=91.4945,13.6886,58.5069,62.8972,11.2486,73.459,45.8213,56.4152,101.662,58.387,24.216
+
+  [INFO] probe: Sample(NaN phase) ... ok (no crash)
+
+RESULT robot=5 seed=12345 iterations=20000 failures=3 warnings=13 time=36.2s FAIL
+
+================ SUMMARY ================
+RESULT robot=0 seed=12345 iterations=20000 failures=4 warnings=5 time=35.9s FAIL
+RESULT robot=1 seed=12345 iterations=20000 failures=3 warnings=4 time=35.4s FAIL
+RESULT robot=2 seed=12345 iterations=20000 failures=4 warnings=4 time=33.5s FAIL
+RESULT robot=3 seed=12345 iterations=20000 failures=8 warnings=20 time=37.0s FAIL
+RESULT robot=4 seed=12345 iterations=20000 failures=4 warnings=5 time=33.6s FAIL
+RESULT robot=5 seed=12345 iterations=20000 failures=3 warnings=13 time=36.2s FAIL
+AT LEAST ONE ROBOT FAILED
