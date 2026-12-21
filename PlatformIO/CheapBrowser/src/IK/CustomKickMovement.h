@@ -114,6 +114,9 @@ inline void CustomKick::Sanitize(void)
 
 inline glm::vec3 CustomKick::Sample(float phase) const
 {
+  // Protection against NaN and negative Numbers.
+  if (!(phase > 0.0f)) phase = 0.0f;
+
   // linear interpolation between the two neighbouring keyframes
   float p = ckClamp(phase, 0.0f, 1.0f) * (POINTS - 1);      // 0 ... 10
   int i = (int)p;
