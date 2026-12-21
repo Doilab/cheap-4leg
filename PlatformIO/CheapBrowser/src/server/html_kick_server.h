@@ -1,6 +1,4 @@
 // ============================================================================
-// html_kick_server.h   ->  place at  src/server/html_kick_server.h
-//
 // Kick editor web page + HTTP endpoints.
 //
 //   GET /kick                   the page (3 x 11 sliders)

@@ -1,14 +1,12 @@
 // ============================================================================
-// CustomKickMovement.h   ->  place at  src/IK/CustomKickMovement.h
-//
 // A freely editable kick, described by three curves (x, y, z) of the foot tip.
 // Each curve has 11 keyframes at phase 0, 10, 20 ... 100 %.  Between two
 // keyframes the position is interpolated linearly (straight line).
 //
 // Coordinate system of the keyframes (origin = the leg's normal standing point
 // on the floor, i.e. FB_vec[leg] from KickGait::SetFootBaseDefault()):
-//   x : -60 ... +60 mm   forward (+) / backward (-)
-//   y : -60 ... +60 mm   OUTWARD (+) / inward (-)  (mirrored for the right
+//   x : -60 ... +155 mm  forward (+) / backward (-)
+//   y : -60 ... +155 mm  OUTWARD (+) / inward (-)  (mirrored for the right
 //                        side, so one curve gives a mirrored kick on leg 3)
 //   z :   0 ... 120 mm   height above the floor (0 = floor)
 //

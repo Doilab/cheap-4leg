@@ -1,6 +1,4 @@
 // ============================================================================
-// new_custom_kick.h   ->  place at  src/fight_cmd/New_Kicks/new_custom_kick.h
-//
 // The glue between the three parts:
 //
 //   web page (html_kick_server.h)  --stores-->  customKickStore  (RAM)
@@ -10,30 +8,6 @@
 //   cmdQueue --> motorTask --> cmd_CustomKick --> RunCustomKick()
 //
 //   RunCustomKick():  support move (existing)  ->  your curve  ->  Return move (existing)
-//
-// ---------------------------------------------------------------------------
-// WHAT TO CHANGE IN THE EXISTING FILES (4 small edits)
-// ---------------------------------------------------------------------------
-// 1) src/fight_cmd/AngelMovement.h
-//      after   #include "IK/Kick2Movement.h"
-//      add     #include "IK/CustomKickMovement.h"
-//
-//      at the very end (after new_kick_left_right.h)
-//      add     #include "New_Kicks/new_custom_kick.h"
-//
-// 2) src/main.cpp   (must come AFTER fight_cmd/AngelMovement.h, BEFORE server/server.h)
-//      add     #include "server/html_kick_server.h"
-//      directly above   #include "server/server.h"
-//
-// 3) src/server/server.h   in setupWiFi(), right before   server.begin();
-//      add     setupKickRoutes();
-//
-// 4) src/server/html_fight_server.h   one more button in the grid, e.g. after "Stand Up":
-//      html += "  <button onclick=\"window.location.href='/kick'\">Kick Editor</button>";
-//
-// Required order of definitions (already true in main.cpp):
-//   config.h -> SerialLog.h -> servo.h -> kinematics.h -> ... -> cmd_strc.h
-//   -> AngelMovement.h (-> CustomKickMovement.h -> new_custom_kick.h) -> server/*.h
 // ============================================================================
 #ifndef NEW_CUSTOM_KICK_H
 #define NEW_CUSTOM_KICK_H
