@@ -1,6 +1,6 @@
-RESULT robot=0 seed=12345 iterations=20000 failures=4 warnings=6 time=36.1s FAIL
-RESULT robot=1 seed=12345 iterations=20000 failures=3 warnings=5 time=35.7s FAIL
-RESULT robot=2 seed=12345 iterations=20000 failures=4 warnings=5 time=33.8s FAIL
-RESULT robot=3 seed=12345 iterations=20000 failures=8 warnings=21 time=37.9s FAIL
-RESULT robot=4 seed=12345 iterations=20000 failures=4 warnings=6 time=34.4s FAIL
-RESULT robot=5 seed=12345 iterations=20000 failures=3 warnings=14 time=36.9s FAIL
+RESULT robot=0 seed=12345 iterations=20000 failures=4 warnings=6 time=36.3s FAIL
+RESULT robot=1 seed=12345 iterations=20000 failures=3 warnings=5 time=36.0s FAIL
+RESULT robot=2 seed=12345 iterations=20000 failures=4 warnings=5 time=33.7s FAIL
+RESULT robot=3 seed=12345 iterations=20000 failures=8 warnings=21 time=37.8s FAIL
+RESULT robot=4 seed=12345 iterations=20000 failures=4 warnings=6 time=34.8s FAIL
+RESULT robot=5 seed=12345 iterations=20000 failures=3 warnings=14 time=36.8s FAIL
