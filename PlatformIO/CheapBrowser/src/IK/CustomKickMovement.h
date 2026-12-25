@@ -32,6 +32,11 @@ const float CK_SERVO_LIMIT = 110.0f;   // same limit as constrain() in moveServo
 const int   CK_DUR_MIN_MS  = 200;
 const int   CK_DUR_MAX_MS  = 3000;
 
+// Validate() checks the curve at points that are at most this far apart (mm of foot travel).
+const float CK_VALIDATE_STEP_MM     = 5.0f;
+const int   CK_VALIDATE_MIN_PER_SEG = 5;      // never coarser than 2 % of the phase
+const int   CK_VALIDATE_MAX_PER_SEG = 200;    // keeps absurd input (1e30 ...) from running for ages
+
 // own helpers: no dependency on Arduino macros (min/max/constrain)
 static inline float ckClamp(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 static inline bool  ckFinite(float v) { return (v == v) && (v - v == 0.0f); }   // false for NaN / inf
@@ -177,27 +182,44 @@ inline CustomKick::SolveResult CustomKick::SolveLeg(int leg, const glm::vec3& bo
 
 inline bool CustomKick::Validate(int leg, char* msg, size_t msgLen) const
 {
-  // Checks the curve every 2 % (not only the keyframes), because a straight
-  // line between two reachable points can still cross an unreachable area.
+  // The foot moves on straight lines between the keyframes, so the check is spaced by FOOT TRAVEL
+  // (CK_VALIDATE_STEP_MM), not by phase. A fixed phase step turns into a very long step on long
+  // segments (up to ~65 mm per 2 % with the +-155 mm limits) and can jump over a short unreachable
+  // stretch. A stretch shorter than the step can still slip through; at run time
+  // CustomKick_SetFoot() skips such a point, which is harmless.
   if (leg < 0 || leg > 3) {
     snprintf(msg, msgLen, "invalid leg %d", leg);
     return false;
   }
-  for (int s = 0; s <= 50; s++) {
-    float phase = (float)s / 50.0f;
-    glm::vec3 local = Sample(phase);
-    glm::vec3 ang;
-    int joint = 0;
-    SolveResult r = SolveLeg(leg, ToBody(leg, local), ang, &joint);
-    if (r == SOLVE_UNREACHABLE) {
-      snprintf(msg, msgLen, "Phase %d%%: not reachable (x=%.0f y=%.0f z=%.0f)",
-               s * 2, local.x, local.y, local.z);
-      return false;
-    }
-    if (r == SOLVE_LIMIT) {
-      snprintf(msg, msgLen, "Phase %d%%: servo limit, joint %d (x=%.0f y=%.0f z=%.0f)",
-               s * 2, joint + 1, local.x, local.y, local.z);
-      return false;
+
+  const int segments = POINTS - 1;
+  for (int seg = 0; seg < segments; seg++) {
+    float dx = x[seg + 1] - x[seg];
+    float dy = y[seg + 1] - y[seg];
+    float dz = z[seg + 1] - z[seg];
+    float steps = std::ceil(std::sqrt(dx * dx + dy * dy + dz * dz) / CK_VALIDATE_STEP_MM);
+    // written so that NaN / inf / huge values cannot overflow the int conversion below
+    if (!(steps >= (float)CK_VALIDATE_MIN_PER_SEG)) steps = (float)CK_VALIDATE_MIN_PER_SEG;
+    if (steps > (float)CK_VALIDATE_MAX_PER_SEG)     steps = (float)CK_VALIDATE_MAX_PER_SEG;
+    const int n = (int)steps;
+
+    for (int j = (seg == 0 ? 0 : 1); j <= n; j++) {     // j = 0 of a segment is the end point of the previous one
+      float t = (float)j / (float)n;
+      glm::vec3 local(x[seg] + dx * t, y[seg] + dy * t, z[seg] + dz * t);
+      glm::vec3 ang;
+      int joint = 0;
+      SolveResult r = SolveLeg(leg, ToBody(leg, local), ang, &joint);
+      int percent = (int)(((float)seg + t) * (100.0f / (float)segments) + 0.5f);
+      if (r == SOLVE_UNREACHABLE) {
+        snprintf(msg, msgLen, "Phase %d%%: not reachable (x=%.0f y=%.0f z=%.0f)",
+                 percent, local.x, local.y, local.z);
+        return false;
+      }
+      if (r == SOLVE_LIMIT) {
+        snprintf(msg, msgLen, "Phase %d%%: servo limit, joint %d (x=%.0f y=%.0f z=%.0f)",
+                 percent, joint + 1, local.x, local.y, local.z);
+        return false;
+      }
     }
   }
   return true;
