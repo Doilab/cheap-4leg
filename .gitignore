@@ -1,3 +1,4 @@
 Analyse/logs/*
 Analyse/CustomKick/ValidationTest/build/*
 Analyse/StressTestLogs/tmp/*
+*.patch

@@ -14,10 +14,15 @@
 //   5. grid            constant curves: Validate() agrees with SolveLeg();
 //                      prints counts + checksum so changes between runs are visible
 //   6. store           CustomKickStore returns what was stored
-//   7. fine sampling   every curve accepted by Validate() (which samples every
-//                      2 %) is re-checked with many more samples:
-//                        non-finite angle           -> FAIL
-//                        servo limit exceeded       -> WARNING (max overshoot reported)
+//   7. fine sampling   every curve accepted by Validate() is re-checked with many
+//                      more samples (--fine-steps):
+//                        unreachable stretch longer than --nan-window-mm  -> FAIL
+//                        shorter unreachable stretch (grazing)            -> WARNING
+//                        servo limit exceeded                             -> WARNING (max overshoot reported)
+//                      Four generators (see below). Generator D is the hard one: every
+//                      keyframe is reachable, only the straight lines between them are risky.
+//                      A warning is printed when a generator accepts too few curves to
+//                      say anything.
 //   8. robustness      Sample(NaN) probe (informational)
 //
 // Exit code: 0 = no failures (warnings are allowed), 1 = at least one failure.
@@ -56,7 +61,8 @@ struct Options {
   int  fineSteps;           // samples per curve in the fine check
   int  maxFailurePrints;    // failure details printed (all failures are counted)
   bool printGrid;
-  Options() : seed(12345), iterations(20000), fineSteps(1000), maxFailurePrints(10), printGrid(false) {}
+  float maxNanWindowMm;     // longest unreachable stretch an accepted curve may contain (mm of foot travel)
+  Options() : seed(12345), iterations(20000), fineSteps(1000), maxFailurePrints(10), printGrid(false), maxNanWindowMm(5.0f) {}
 };
 
 static void printUsage(const char* prog)
@@ -64,7 +70,9 @@ static void printUsage(const char* prog)
   printf("Usage: %s [options]\n"
          "  --seed N           random seed (default 12345)\n"
          "  --iterations N     random curves per generator (default 20000)\n"
-         "  --fine-steps N     samples per curve in the fine check (default 1000; use a multiple of 200)\n"
+         "  --fine-steps N     samples per curve in the fine check (default 1000)\n"
+         "  --nan-window-mm X  longest unreachable stretch an accepted curve may contain, in mm of foot\n"
+         "                     travel (default 5.0; must be >= CK_VALIDATE_STEP_MM of the class)\n"
          "  --max-failures N   failure details to print (default 10)\n"
          "  --print-grid       print the y=0 reachability slice for both kick legs\n"
          "  --help             this text\n", prog);
@@ -81,10 +89,11 @@ static bool parseArgs(int argc, char** argv, Options& o)
     else if (!strcmp(a, "--iterations") && hasValue)   o.iterations = strtol(argv[++i], NULL, 10);
     else if (!strcmp(a, "--fine-steps") && hasValue)   o.fineSteps = (int)strtol(argv[++i], NULL, 10);
     else if (!strcmp(a, "--max-failures") && hasValue) o.maxFailurePrints = (int)strtol(argv[++i], NULL, 10);
+    else if (!strcmp(a, "--nan-window-mm") && hasValue) o.maxNanWindowMm = strtof(argv[++i], NULL);
     else { fprintf(stderr, "unknown or incomplete option: %s\n", a); printUsage(argv[0]); return false; }
   }
-  if (o.iterations < 1 || o.fineSteps < 10) {
-    fprintf(stderr, "--iterations must be >= 1 and --fine-steps >= 10\n");
+  if (o.iterations < 1 || o.fineSteps < 10 || !(o.maxNanWindowMm > 0.0f)) {
+    fprintf(stderr, "--iterations must be >= 1, --fine-steps >= 10 and --nan-window-mm > 0\n");
     return false;
   }
   return true;
@@ -104,19 +113,32 @@ class Rng {
   std::mt19937 gen_;
 };
 
-// Curve generators. A: uniform over the full slider ranges (almost everything is
-// rejected - that is the point). B: random walk from the support pose, looks like
-// a hand-drawn curve. C: uniform inside the region that is reachable for most x.
-enum Gen { GEN_UNIFORM = 0, GEN_WALK = 1, GEN_BOX = 2, GEN_COUNT = 3 };
+// The two legs that can kick (see new_custom_kick.h).
+static const int KICK_LEGS[2] = { 0, 3 };
+
+// Curve generators.
+//  A: uniform over the full slider ranges. With the large limits almost everything is rejected
+//     (< 1 % accepted): it is the junk / limit test, not a source of statistics for the fine check.
+//  B: random walk from the support pose, looks like a hand-drawn curve.
+//  C: uniform inside a FIXED legacy box (x +-60, y +-30, z <= 60), the part of the workspace that was
+//     reachable for almost every curve with the original +-60 limits. Deliberately NOT tied to
+//     CK_XY_MIN/MAX: it is a canary for the always-reachable core of the workspace.
+//  D: every keyframe is reachable on BOTH kick legs; only the straight lines between the keyframes
+//     can leave the reachable region. This is where a validator that samples too coarsely is caught.
+enum Gen { GEN_UNIFORM = 0, GEN_WALK = 1, GEN_BOX = 2, GEN_VALIDKEYS = 3, GEN_COUNT = 4 };
 static const char* GEN_NAME[GEN_COUNT] = {
-  "A uniform, full ranges", "B random walk (smooth)", "C box z<=60 |y|<=30"
+  "A uniform, full ranges", "B random walk (smooth)", "C legacy box", "D valid keyframes only"
 };
+// does the generator deliver enough accepted curves to be meaningful for the fine check?
+static const bool GEN_EXPECT_ACCEPTS[GEN_COUNT] = { false, true, true, true };
+
+static const float BOX_X = 60.0f, BOX_Y = 30.0f, BOX_Z_MAX = 60.0f;      // generator C
 
 static void generate(Gen g, Rng& r, CustomKick& k)
 {
   if (g == GEN_UNIFORM) {
     for (int i = 0; i < CustomKick::POINTS; i++) {
-      k.x[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.y[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.z[i] = r.uni(0, 120);
+      k.x[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.y[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.z[i] = r.uni(CK_Z_MIN, CK_Z_MAX);
     }
   } else if (g == GEN_WALK) {
     float x = -20, y = 0, z = 25;                       // pose the support move ends in
@@ -124,11 +146,23 @@ static void generate(Gen g, Rng& r, CustomKick& k)
       k.x[i] = x; k.y[i] = y; k.z[i] = z;
       x = ckClamp(x + r.gauss(18), CK_XY_MIN, CK_XY_MAX);
       y = ckClamp(y + r.gauss(8),  CK_XY_MIN, CK_XY_MAX);
-      z = ckClamp(z + r.gauss(14),   0, 120);
+      z = ckClamp(z + r.gauss(14), CK_Z_MIN, CK_Z_MAX);
+    }
+  } else if (g == GEN_BOX) {
+    for (int i = 0; i < CustomKick::POINTS; i++) {
+      k.x[i] = r.uni(-BOX_X, BOX_X); k.y[i] = r.uni(-BOX_Y, BOX_Y); k.z[i] = r.uni(CK_Z_MIN, BOX_Z_MAX);
     }
   } else {
     for (int i = 0; i < CustomKick::POINTS; i++) {
-      k.x[i] = r.uni(CK_XY_MIN, CK_XY_MAX); k.y[i] = r.uni(CK_XY_MIN/2, CK_XY_MAX/2); k.z[i] = r.uni(0, 60);
+      for (int tries = 0; tries < 2000; tries++) {
+        glm::vec3 p(r.uni(CK_XY_MIN, CK_XY_MAX), r.uni(CK_XY_MIN, CK_XY_MAX), r.uni(CK_Z_MIN, CK_Z_MAX));
+        glm::vec3 a;
+        if (k.SolveLeg(KICK_LEGS[0], k.ToBody(KICK_LEGS[0], p), a) == CustomKick::SOLVE_OK &&
+            k.SolveLeg(KICK_LEGS[1], k.ToBody(KICK_LEGS[1], p), a) == CustomKick::SOLVE_OK) {
+          k.x[i] = p.x; k.y[i] = p.y; k.z[i] = p.z;
+          break;
+        }
+      }
     }
   }
 }
@@ -138,7 +172,8 @@ static float junkValue(Rng& r)
 {
   static const float specials[] = {
     NAN, INFINITY, -INFINITY, FLT_MAX, -FLT_MAX, 1e30f, -1e30f, 1e5f, -1e5f,
-    0.0f, -0.0f, 60.0f, -60.0f, 120.0f, 61.0f, -61.0f, 120.5f, -0.5f
+    0.0f, -0.0f, CK_XY_MAX, CK_XY_MIN, CK_XY_MAX + 1.0f, CK_XY_MIN - 1.0f,
+    CK_Z_MAX, CK_Z_MAX + 0.5f, CK_Z_MIN - 0.5f
   };
   if (r.chance(0.5f)) return specials[r.index((int)(sizeof(specials) / sizeof(specials[0])))];
   return r.uni(-200.0f, 200.0f);
@@ -149,9 +184,9 @@ static void generateJunk(Rng& r, CustomKick& k)
   for (int i = 0; i < CustomKick::POINTS; i++) {
     k.x[i] = r.chance(0.8f) ? r.uni(CK_XY_MIN, CK_XY_MAX) : junkValue(r);
     k.y[i] = r.chance(0.8f) ? r.uni(CK_XY_MIN, CK_XY_MAX) : junkValue(r);
-    k.z[i] = r.chance(0.8f) ? r.uni(0, 120)  : junkValue(r);
+    k.z[i] = r.chance(0.8f) ? r.uni(CK_Z_MIN, CK_Z_MAX) : junkValue(r);
   }
-  static const int durations[] = { INT_MIN, -1, 0, 1, 199, 200, 800, 3000, 3001, INT_MAX };
+  static const int durations[] = { INT_MIN, -1, 0, 1, CK_DUR_MIN_MS - 1, CK_DUR_MIN_MS, 800, CK_DUR_MAX_MS, CK_DUR_MAX_MS + 1, INT_MAX };
   k.durationMs = r.chance(0.5f) ? durations[r.index((int)(sizeof(durations) / sizeof(durations[0])))]
                                 : (int)r.uni(-5000.0f, 5000.0f);
 }
@@ -265,7 +300,6 @@ static RawIk rawIk(int leg, const glm::vec3& bodyPos)
   return r;
 }
 
-static const int KICK_LEGS[2] = { 0, 3 };
 
 // ----------------------------------------------------------------------------
 // 1. interpolation
@@ -345,7 +379,7 @@ static void testMirroring(Rng& rng, const Options& opt)
 
   for (long n = 0; n < opt.iterations; n++) {
     CustomKick k;
-    glm::vec3 v(rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(0, 120));
+    glm::vec3 v(rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(CK_XY_MIN, CK_XY_MAX), rng.uni(CK_Z_MIN, CK_Z_MAX));
 
     // keyframe coordinates -> body coordinates
     glm::vec3 p0 = k.ToBody(0, v), p3 = k.ToBody(3, v);
@@ -410,7 +444,7 @@ static void testSanitize(Rng& rng, const Options& opt)
     // valid data in -> unchanged
     CustomKick v;
     generate(GEN_UNIFORM, rng, v);
-    v.durationMs = 200 + rng.index(2801);
+    v.durationMs = CK_DUR_MIN_MS + rng.index(CK_DUR_MAX_MS - CK_DUR_MIN_MS + 1);
     CustomKick before = v;
     v.Sanitize();
     setContext(&before, 0, "valid before Sanitize");
@@ -487,30 +521,45 @@ static void testValidateJunk(Rng& rng, const Options& opt)
 // ----------------------------------------------------------------------------
 // 5. grid of constant curves: Validate() must agree with SolveLeg()
 // ----------------------------------------------------------------------------
+// Axis values lo, lo+step, ... and always hi itself, so both limits are part of the grid.
+static int makeAxis(float lo, float hi, float step, float* out, int capacity)
+{
+  int n = 0;
+  for (float v = lo; v < hi - 0.01f && n < capacity - 1; v += step) out[n++] = v;
+  out[n++] = hi;
+  return n;
+}
+
 static void testGrid(const Options& opt)
 {
   Section sec("grid");
   beginSection(sec);
 
-  printf("  grid 13x13x13 (x,y = %f..%f step 10, z = 0..120 step 10)\n", CK_XY_MIN, CK_XY_MAX);
+  float gx[64], gz[64];
+  const int nx = makeAxis(CK_XY_MIN, CK_XY_MAX, 10.0f, gx, 64);       // y uses the same axis as x
+  const int nz = makeAxis(CK_Z_MIN, CK_Z_MAX, 10.0f, gz, 64);
+
+  printf("  grid %dx%dx%d (x,y = %.0f..%.0f, z = %.0f..%.0f, steps of 10 plus the upper limit)\n",
+         nx, nx, nz, CK_XY_MIN, CK_XY_MAX, CK_Z_MIN, CK_Z_MAX);
   for (int li = 0; li < 2; li++) {
     int leg = KICK_LEGS[li];
     long okCount = 0, unreachable = 0, limited = 0;
     uint32_t hash = 2166136261u;                                      // FNV-1a over the result codes
 
-    for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) {
-      for (int yi = CK_XY_MIN; yi <= CK_XY_MAX; yi += 10) {
-        for (int zi = 0; zi <= 120; zi += 10) {
+    for (int xi = 0; xi < nx; xi++) {
+      for (int yi = 0; yi < nx; yi++) {
+        for (int zi = 0; zi < nz; zi++) {
+          const float px = gx[xi], py = gx[yi], pz = gz[zi];
           CustomKick k;
-          for (int i = 0; i < CustomKick::POINTS; i++) { k.x[i] = (float)xi; k.y[i] = (float)yi; k.z[i] = (float)zi; }
+          for (int i = 0; i < CustomKick::POINTS; i++) { k.x[i] = px; k.y[i] = py; k.z[i] = pz; }
           setContext(&k, leg, "grid point (constant curve)");
 
           glm::vec3 angles;
-          CustomKick::SolveResult r = k.SolveLeg(leg, k.ToBody(leg, glm::vec3((float)xi, (float)yi, (float)zi)), angles);
+          CustomKick::SolveResult r = k.SolveLeg(leg, k.ToBody(leg, glm::vec3(px, py, pz)), angles);
           char msg[96];
           bool accepted = k.Validate(leg, msg, sizeof(msg));
           CHECK(accepted == (r == CustomKick::SOLVE_OK),
-                "Validate (%s) disagrees with SolveLeg (%d) at x=%d y=%d z=%d", accepted ? "accept" : "reject", (int)r, xi, yi, zi);
+                "Validate (%s) disagrees with SolveLeg (%d) at x=%.0f y=%.0f z=%.0f", accepted ? "accept" : "reject", (int)r, px, py, pz);
 
           if (r == CustomKick::SOLVE_OK) okCount++; else if (r == CustomKick::SOLVE_LIMIT) limited++; else unreachable++;
           hash ^= (uint32_t)r; hash *= 16777619u;
@@ -524,14 +573,14 @@ static void testGrid(const Options& opt)
     for (int li = 0; li < 2; li++) {
       int leg = KICK_LEGS[li];
       printf("\n  reachability slice y=0, leg %d   ('#' ok, 'L' servo limit, '.' unreachable)\n       x:", leg);
-      for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) printf("%4d", xi);
+      for (int xi = 0; xi < nx; xi++) printf("%4.0f", gx[xi]);
       printf("\n");
-      for (int zi = 120; zi >= 0; zi -= 10) {
-        printf("    z=%3d  ", zi);
-        for (int xi = CK_XY_MIN; xi <= CK_XY_MAX; xi += 10) {
+      for (int zi = nz - 1; zi >= 0; zi--) {
+        printf("    z=%3.0f  ", gz[zi]);
+        for (int xi = 0; xi < nx; xi++) {
           CustomKick k;
           glm::vec3 a;
-          CustomKick::SolveResult r = k.SolveLeg(leg, k.ToBody(leg, glm::vec3((float)xi, 0.0f, (float)zi)), a);
+          CustomKick::SolveResult r = k.SolveLeg(leg, k.ToBody(leg, glm::vec3(gx[xi], 0.0f, gz[zi])), a);
           printf("%4c", r == CustomKick::SOLVE_OK ? '#' : (r == CustomKick::SOLVE_LIMIT ? 'L' : '.'));
         }
         printf("\n");
@@ -570,12 +619,20 @@ static void testStore()
 
 // ----------------------------------------------------------------------------
 // 7. fine sampling of accepted curves (the main check)
+//
+// Contract of Validate(): it looks at points that are at most one validator step apart
+// (foot travel), so an accepted curve may only hide an unreachable stretch that is SHORTER
+// than that step. Every run of consecutive non-finite fine samples is measured; its length
+// (straight distance between the first and the last bad sample) is a lower bound of the
+// real stretch:
+//   > --nan-window-mm   -> FAIL     (the validator must have seen it)
+//   <= --nan-window-mm  -> WARNING  (grazing; allowed, the run-time guard skips such a point)
 // ----------------------------------------------------------------------------
 struct FineStats {
-  long curves, accepted, warnCurves, nanCurves;
+  long curves, accepted, warnCurves, nanCurves, grazeCurves;
   float worstOver;                // largest servo-limit overshoot in degrees
-  float widestNan;                // widest non-finite phase window, in percent of the curve
-  FineStats() : curves(0), accepted(0), warnCurves(0), nanCurves(0), worstOver(0.0f), widestNan(0.0f) {}
+  float widestGapMm;              // longest unreachable stretch inside an accepted curve (lower bound)
+  FineStats() : curves(0), accepted(0), warnCurves(0), nanCurves(0), grazeCurves(0), worstOver(0.0f), widestGapMm(0.0f) {}
 };
 
 struct WorstCase {
@@ -594,6 +651,8 @@ static void testFineSampling(Rng& rng, const Options& opt)
   FineStats stats[GEN_COUNT][2];
   WorstCase worst;
   const float tol = 1e-3f;
+  const float nanLimitMm = opt.maxNanWindowMm + 0.05f;     // small slack for float rounding
+  const int oracleSteps = opt.fineSteps * 8;               // grid used to confirm rejections
 
   for (int g = 0; g < GEN_COUNT; g++) {
     for (long n = 0; n < opt.iterations; n++) {
@@ -610,33 +669,44 @@ static void testFineSampling(Rng& rng, const Options& opt)
         bool accepted = k.Validate(leg, msg, sizeof(msg));
 
         if (!accepted) {
-          // the rejection must be justified: somewhere on the fine grid the curve really is
-          // non-finite or over the limit (independent re-computation; the fine grid contains
-          // the validator's own sample points when --fine-steps is a multiple of 200)
+          // The rejection must be justified: somewhere on a grid 8x finer than the fine check the
+          // curve really is non-finite or over the limit. This does not depend on the validator's own
+          // sampling grid, so it stays valid when Validate() changes how it samples.
           bool found = false;
-          for (int s = 0; s <= opt.fineSteps && !found; s++) {
-            RawIk r = rawIk(leg, k.BodyPosAt(leg, (float)s / (float)opt.fineSteps));
+          for (int s = 0; s <= oracleSteps && !found; s++) {
+            RawIk r = rawIk(leg, k.BodyPosAt(leg, (float)s / (float)oracleSteps));
             found = !r.finite || r.maxAbs > CK_SERVO_LIMIT - tol;
           }
-          CHECK(found, "curve was rejected (%s) but the fine grid finds no violation", msg);
+          CHECK(found, "curve was rejected (%s) but a grid of %d samples finds no violation", msg, oracleSteps);
           continue;
         }
 
         st.accepted++;
         bool warned = false;
         int nanCount = 0;
-        float nanFirst = 0.0f, nanLast = 0.0f;
+        bool inRun = false;
+        glm::vec3 runStart(0.0f), runEnd(0.0f);
+        float runFirst = 0.0f, runLast = 0.0f;
+        float worstRunMm = 0.0f, worstRunFirst = 0.0f, worstRunLast = 0.0f;
+        auto closeRun = [&]() {                               // a stretch of bad samples has ended: measure it
+          float mm = glm::length(runEnd - runStart);
+          if (mm >= worstRunMm) { worstRunMm = mm; worstRunFirst = runFirst; worstRunLast = runLast; }
+          inRun = false;
+        };
+
         for (int s = 0; s <= opt.fineSteps; s++) {
           float phase = (float)s / (float)opt.fineSteps;
           glm::vec3 body = k.BodyPosAt(leg, phase);
           RawIk r = rawIk(leg, body);
 
-          if (!r.finite) {                                  // NaN/inf: Validate() should have refused this curve
-            if (nanCount == 0) nanFirst = phase;
-            nanLast = phase;
+          if (!r.finite) {                                  // NaN/inf: part of an unreachable stretch
+            if (!inRun) { inRun = true; runStart = body; runFirst = phase; }
+            runEnd = body;
+            runLast = phase;
             nanCount++;
             continue;
           }
+          if (inRun) closeRun();
 
           // the class and this independent computation must tell the same story
           glm::vec3 ang;
@@ -656,13 +726,15 @@ static void testFineSampling(Rng& rng, const Options& opt)
             }
           }
         }
-        CHECK(nanCount == 0,
-              "accepted curve is not reachable between validator samples: non-finite angle in phase %.1f%% .. %.1f%% (%d of %d fine samples)",
-              nanFirst * 100.0f, nanLast * 100.0f, nanCount, opt.fineSteps + 1);
+        if (inRun) closeRun();                              // stretch reaches the end of the curve
+
+        CHECK(nanCount == 0 || worstRunMm <= nanLimitMm,
+              "accepted curve hides an unreachable stretch of at least %.1f mm (phase %.1f%% .. %.1f%%, allowed %.1f mm)",
+              worstRunMm, worstRunFirst * 100.0f, worstRunLast * 100.0f, opt.maxNanWindowMm);
         if (nanCount) {
-          st.nanCurves++;
-          float width = (nanLast - nanFirst) * 100.0f;
-          if (width > st.widestNan) st.widestNan = width;
+          if (worstRunMm > st.widestGapMm) st.widestGapMm = worstRunMm;
+          if (worstRunMm > nanLimitMm) st.nanCurves++;
+          else { st.grazeCurves++; sec.warnings++; }
         }
         if (warned) { st.warnCurves++; sec.warnings++; }
       }
@@ -671,20 +743,37 @@ static void testFineSampling(Rng& rng, const Options& opt)
   clearContext();
   endSection(sec);
 
-  printf("\n  fine sampling of accepted curves: %d samples per curve (validator: 50)\n", opt.fineSteps);
-  printf("  %-24s %3s %9s %9s %8s %8s %10s %7s %11s\n", "generator", "leg", "curves", "accepted", "accept%", "NaN", "NaN width", "warn", "worst over");
+  printf("\n  fine sampling of accepted curves: %d samples per curve; rejections re-checked on %d samples\n", opt.fineSteps, oracleSteps);
+  printf("  allowed unreachable stretch inside an accepted curve: %.1f mm of foot travel\n", opt.maxNanWindowMm);
+  printf("  %-24s %3s %9s %8s %9s %9s %7s %7s %11s\n", "generator", "leg", "accepted", "accept%", "NaN-fail", "gap [mm]", "graze", "warn", "worst over");
   for (int g = 0; g < GEN_COUNT; g++) {
     for (int li = 0; li < 2; li++) {
       const FineStats& st = stats[g][li];
-      printf("  %-24s %3d %9ld %9ld %7.1f%% %8ld %8.2f %% %7ld %8.2f deg\n", GEN_NAME[g], KICK_LEGS[li], st.curves, st.accepted,
-             st.curves ? 100.0 * st.accepted / st.curves : 0.0, st.nanCurves, st.widestNan, st.warnCurves, st.worstOver);
+      printf("  %-24s %3d %9ld %7.1f%% %9ld %9.1f %7ld %7ld %8.2f deg\n", GEN_NAME[g], KICK_LEGS[li], st.accepted,
+             st.curves ? 100.0 * st.accepted / st.curves : 0.0, st.nanCurves, st.widestGapMm, st.grazeCurves, st.warnCurves, st.worstOver);
     }
   }
+
+  // A generator that accepts (almost) nothing makes the fine check meaningless for it.
+  const long minAccepted = (opt.iterations / 20 < 200) ? opt.iterations / 20 : 200;
+  for (int g = 0; g < GEN_COUNT; g++) {
+    if (!GEN_EXPECT_ACCEPTS[g]) continue;
+    for (int li = 0; li < 2; li++) {
+      if (stats[g][li].accepted < minAccepted) {
+        printf("\n  WARNING: low statistical power - generator \"%s\", leg %d accepted only %ld curves (< %ld).\n"
+               "           The fine-sampling check says little for it; compare the generator with the current limits.\n",
+               GEN_NAME[g], KICK_LEGS[li], stats[g][li].accepted, minAccepted);
+        g_totalWarnings++;
+      }
+    }
+  }
+
   if (worst.over > 0.0f) {
     printf("\n  WARNING: some accepted curves exceed the %.0f deg servo limit between validator samples.\n", CK_SERVO_LIMIT);
     printf("           worst: +%.2f deg on joint %d, leg %d, phase %.1f%% (generator \"%s\")\n",
            worst.over, worst.joint + 1, worst.leg, worst.phase * 100.0f, GEN_NAME[worst.gen]);
-    printf("           moveServo() clamps at the limit, so the effect is a slightly flattened curve, not a stall.\n");
+    printf("           At run time CustomKick_SetFoot() refuses such a point: the leg holds its last position\n"
+           "           for that moment (a short hiccup, no stall).\n");
     printReplay(worst.curve, worst.leg);
   } else {
     printf("\n  no servo-limit overshoot between validator samples found.\n");
